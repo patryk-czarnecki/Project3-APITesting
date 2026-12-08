@@ -1,42 +1,33 @@
 pipeline {
     agent any
-
     stages {
-        stage('Checkout') {
+        stage('Install') {
             steps {
-                git branch: 'main', url: 'https://github.com/patryk-czarnecki/Project3-APITesting.git'
+                sh 'node --version && npm --version'
+                sh 'npm ci --engine-strict --ignore-scripts --no-audit'
             }
         }
-
-        stage('Install Dependencies') {
+        stage('Functional contract') {
             steps {
-                sh 'npm install --legacy-peer-deps'
+                script {
+                    def output = "artifacts/build-${env.BUILD_NUMBER}"
+                    def report = "${output}/newman.xml"
+                    if (fileExists(output)) {
+                        error("Report directory already exists: ${output}")
+                    }
+                    try {
+                        sh 'npm test'
+                    } finally {
+                        if (fileExists(report)) {
+                            junit testResults: report
+                            archiveArtifacts artifacts: report
+                        }
+                    }
+                }
             }
         }
-
-        stage('Run Postman Tests') {
-            steps {
-                sh 'npm test'
-            }
-        }
-        
-        stage('Archive Results and Documentation') {
-            steps {
-                archiveArtifacts artifacts: 'reports/*.html'                
-            }
-        }
-    }
-
-    post {
-        always {
-            publishHTML(target: [
-                allowMissing: false,
-                alwaysLinkToLastBuild: true,
-                keepAll: true,
-                reportDir: 'reports',
-                reportFiles: 'postman_test_report.html',
-                reportName: 'Postman Test Report'
-            ])            
+        stage('Assertion regression checks') {
+            steps { sh 'npm run test:regression' }
         }
     }
 }
