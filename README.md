@@ -1,277 +1,58 @@
-# Project 3: API Testing with Postman, Newman, JMeter, and Jenkins
+# Posts API contract tests
 
-## Description
-This project involves testing the JSONPlaceholder API using Postman, Newman, JMeter, and Jenkins. The tests focus on various HTTP methods and validating the responses as well as performance testing.
+This learning project uses Postman and Newman to test a small, stateful posts API. A local Node.js fixture makes it possible to create, update and delete a post, read back its state, and check how the tests behave when the server returns incorrect data. The original project used JSONPlaceholder. The current fixture defines its own validation rules and stores changes in memory for the lifetime of the process.
 
-## Test Plan
+## Run the functional suite
 
-### Description
-The objective of this project is to verify the functionality and performance of the JSONPlaceholder API. The tests focus on various endpoints and methods such as GET, POST, PUT, and DELETE.
+Use Node.js 24 and npm 11. The tested Node patch version is in `.nvmrc`. From the repository root run:
 
-### Scope of Testing
-
-1. **GET /posts**: Retrieve a list of posts.
-2. **GET /posts/:id**: Retrieve a specific post by ID.
-3. **POST /posts**: Create a new post.
-4. **PUT /posts/:id**: Update an existing post by ID.
-5. **DELETE /posts/:id**: Delete a post by ID.
-
-### Testing Environment
-
-- **Tools**: Postman, Newman, JMeter, Jenkins
-
-### Types of Tests
-
-1. **Functional Tests**: To verify that each endpoint works according to the requirements.
-2. **Performance Tests**: To evaluate the performance and scalability of the API.
-
-### Detailed Test Cases
-
-#### GET /posts
-```javascript
-pm.test("Status code is 200", function () {
-    pm.response.to.have.status(200);
-});
-
-pm.test("Response time is less than 500ms", function () {
-    pm.expect(pm.response.responseTime).to.be.below(500);
-});
-
-pm.test("Response has JSON body", function () {
-    pm.response.to.be.json;
-});
-
-pm.test("Response contains posts", function () {
-    var jsonData = pm.response.json();
-    pm.expect(jsonData).to.be.an('array').that.is.not.empty;
-});
-```
-   
-#### POST /posts
-```javascript
-pm.test("Status code is 201", function () {
-    pm.response.to.have.status(201);
-});
-
-pm.test("Response time is less than 500ms", function () {
-    pm.expect(pm.response.responseTime).to.be.below(500);
-});
-
-pm.test("Response has JSON body", function () {
-    pm.response.to.be.json;
-});
-
-pm.test("Response contains created post", function () {
-    var jsonData = pm.response.json();
-    pm.expect(jsonData).to.have.property('id');
-    pm.expect(jsonData).to.have.property('title', pm.environment.get("postTitle"));
-    pm.expect(jsonData).to.have.property('body', pm.environment.get("postBody"));
-    pm.expect(jsonData).to.have.property('userId', parseInt(pm.environment.get("userId")));
-});
-```
-
-#### GET /posts/1
-```javascript
-pm.test("Status code is 200", function () {
-    pm.response.to.have.status(200);
-});
-
-pm.test("Response time is less than 500ms", function () {
-    pm.expect(pm.response.responseTime).to.be.below(500);
-});
-
-pm.test("Response has JSON body", function () {
-    pm.response.to.be.json;
-});
-```
-
-#### PUT /posts/1
-```javascript
-pm.test("Status code is 200", function () {
-    pm.response.to.have.status(200);
-});
-
-pm.test("Response time is less than 500ms", function () {
-    pm.expect(pm.response.responseTime).to.be.below(500);
-});
-
-pm.test("Response has JSON body", function () {
-    pm.response.to.be.json;
-});
-```
-
-#### DELETE /posts/1
-```javascript
-pm.test("Status code is 200", function () {
-    pm.response.to.have.status(200);
-});
-
-pm.test("Response time is less than 500ms", function () {
-    pm.expect(pm.response.responseTime).to.be.below(500);
-});
-
-pm.test("Response body is empty JSON object", function () {
-    pm.expect(pm.response.json()).to.eql({});
-});
-```
-
-## How to Clone the Repository
-
-### Clone the repository:
-```Bash
-git clone https://github.com/patryk-czarnecki/Project3-APITesting.git
-```
-
-## How to Run Tests Locally
-
-### Postman
-
-1. Install Postman from [here](https://www.postman.com/downloads/).
-
-2. Import the Postman collection and environment:
-
-   - Open Postman.
-   - Click on "Import" and select the exported Postman collection file (e.g., `Postman/collection.json`).
-   - Click on "Import" again and select the environment file (e.g., `Postman/environment.json`).
-
-3. Run the collection in Postman.
-
-## Prerequisites
-
-### Install Node.js and npm
-
-If you do not have Node.js and npm installed, download and install them from [here](https://nodejs.org/).
-
-### Newman
-
-#### Install Newman and dependencies:
-```Bash
-npm install --legacy-peer-deps
-```
-
-#### Run the Postman collection with Newman:
-```Bash
+```sh
+npm ci --engine-strict --ignore-scripts
 npm test
+npm run test:regression
 ```
 
-#### View the report:
+Each automated run starts a fresh fixture on a temporary loopback port and closes it afterwards. Newman prints the functional results and writes a JUnit report under `artifacts/run-*/newman.xml` for local runs. An unexpected assertion or request failure makes the command exit unsuccessfully.
 
-After running the tests with Newman, an HTML report will be generated in the `reports` directory.
-Open `reports/postman_test_report.html` in a browser to view the test results.
+| Scenario | What the collection checks |
+| --- | --- |
+| List and read posts | JSON content type, status, post structure, positive integer IDs, seed ID and field values |
+| Create | HTTP 201, assigned ID and submitted fields, followed by a GET using that ID |
+| Update | HTTP 200, correct ID and all revised fields, followed by a GET to verify the stored update |
+| Invalid input | A blank title returns HTTP 400 and the expected error object |
+| Delete | HTTP 200 and an empty JSON object, followed by HTTP 404 on read and on repeated deletion |
 
-### JMeter
+The regression command runs the collection twice with controlled faults. One response returns ID 999 for the seed post. The other acknowledges an update with a stale title. Each run must fail exactly the assertion for that fault. A completely green collection also fails this regression check.
 
-1. Install Apache JMeter from [here](https://jmeter.apache.org/download_jmeter.cgi).
+For interactive use, run `npm run fixture`, then import [the collection](postman/collection.json) and [the local environment](postman/environment.json) into Postman. Select the local environment and run the entire collection in order. The create request sets the collection variable `createdId`. The standalone fixture listens on `127.0.0.1:3131`. Stop it with Ctrl+C to discard the data.
 
-2. Open JMeter and load the test plan file:
+## Jenkins
 
-   - Launch JMeter.
-   - Click on `File > Open`.
-   - Navigate to `jmeter/test_plan.jmx` and open it.
+Use a Pipeline from SCM or a multibranch Pipeline with a Unix agent, Git, Node.js 24, npm 11 and the JUnit plugin. The [Jenkinsfile](Jenkinsfile) uses the SCM revision selected by the job and installs from the lockfile. The functional stage publishes and archives only its own `artifacts/build-<BUILD_NUMBER>/newman.xml`. An existing build directory stops the stage before publication. Failed functional tests can still publish their freshly generated report. The regression stage checks the two deliberately incorrect responses.
 
-3. Run the test plan by clicking on the green "Start" button.
+## Separate JMeter exercise
 
-### Jenkinsfile Configuration
-```javascript
-pipeline {
-    agent any
+The [JMeter 5.6.3 plan](jmeter/test_plan.jmx) sends two GET requests to the standalone fixture on loopback. Defaults are one thread, one iteration and a one-second ramp-up. Each sampler expects HTTP 200 and has a finite timeout. Timing is recorded separately from the functional assertions.
 
-    stages {
-        stage('Checkout') {
-            steps {
-                git branch: 'main', url: 'https://github.com/patryk-czarnecki/Project3-APITesting.git'
-            }
-        }
+With JMeter 5.6.3 installed, start `npm run fixture` in one terminal. From the repository root in a second POSIX shell:
 
-        stage('Install Dependencies') {
-            steps {
-                sh 'npm install --legacy-peer-deps'
-            }
-        }
-
-        stage('Run Postman Tests') {
-            steps {
-                sh 'npm test'
-            }
-        }
-        
-        stage('Archive Results and Documentation') {
-            steps {
-                archiveArtifacts artifacts: 'reports/*.html'                
-            }
-        }
-    }
-
-    post {
-        always {
-            publishHTML(target: [
-                allowMissing: false,
-                alwaysLinkToLastBuild: true,
-                keepAll: true,
-                reportDir: 'reports',
-                reportFiles: 'postman_test_report.html',
-                reportName: 'Postman Test Report'
-            ])            
-        }
-    }
-}
+```sh
+mkdir -p artifacts
+sample_dir=$(mktemp -d artifacts/jmeter-XXXXXX)
+jmeter -n -t jmeter/test_plan.jmx -l "$sample_dir/samples.jtl" -j "$sample_dir/jmeter.log"
 ```
-### Jenkins and Node.js Configuration using the NodeJS Plugin
 
-#### Installing Jenkins on Docker
+Inspect the sample count, response codes, success flags and elapsed times in the JTL. Two samples against an in-memory service are a smoke measurement. They provide no estimate of production throughput or scalability.
 
-1. **Download and run the Jenkins container:**
-   ```bash
-   docker run -d --name jenkins -p 8080:8080 -p 50000:50000 -v jenkins_home:/var/jenkins_home jenkins/jenkins:lts
-   
+## Dependency review
 
-2. **Obtain the initial admin password:**
-   ```bash
-   docker exec -it jenkins cat /var/jenkins_home/secrets/initialAdminPassword
-  
-3. **Open a browser and go to http://localhost:8080. Enter the initial admin password, install suggested plugins, and create an admin account.**
+Newman is a pinned development dependency. Its built-in CLI and JUnit reporters replace the legacy HTML reporter, which required Newman 4. The lockfile overrides Lodash to 4.18.1 to address [GHSA-r5fr-rjxr-66jc](https://github.com/advisories/GHSA-r5fr-rjxr-66jc). Keep a full functional and fault-detection run when changing these pins.
 
-#### Installing the NodeJS Plugin in Jenkins
+The Newman dependency tree still includes packages with published advisories, including Handlebars 4.7.8 through Postman Runtime. To reassess the installed **development** dependencies with registry access, run `npm audit --include=dev`. Review compatible Newman/runtime updates and retest before updating the lockfile.
 
-1. **Log in to Jenkins:**
-Go to [http://localhost:8080](http://localhost:8080) and log in with the admin account.
+## Historical evidence
 
-2. **Install the NodeJS plugin:**
+- The [archived Newman HTML report](reports/postman_test_report.html) records the August 2024 JSONPlaceholder run with 5 requests and 17 passing assertions.
+- The [archived JMeter CSV](jmeter/results/jmeter_test_report.csv) contains five samples from the earlier exercise.
 
-- Navigate to `Manage Jenkins > Plugins`.
-- Search for `NodeJS Plugin` in the `Available` tab and install the plugin.
-
-3. **Configure the NodeJS plugin:**
-
-- Go to `Manage Jenkins > Tools`.
-- In the `NodeJS` section, click `Add`.
-- Name it and select the version of Node.js that matches the version installed on your local machine.
-- Check the `Install automatically` option.
-
-### How to Run Tests in Jenkins
-
-1. **Ensure Jenkins is installed and running.**
-
-2. **Create a New Pipeline Job:**
-   - Go to Jenkins Dashboard.
-   - Click on `New Item`, enter a name for your job, select `Pipeline`, and click `OK`.
-
-3. **Configure the Pipeline:**
-   - In the job configuration page, scroll down to the `Pipeline` section.
-   - Choose `Pipeline script from SCM` in the `Definition` dropdown.
-   - Select `Git` in the `SCM` dropdown.
-   - In the `Repository URL` field, enter the URL of the GitHub repository: `https://github.com/patryk-czarnecki/Project3-APITesting.git`.
-   - Specify the branch to build: `main`.
-
-4. **Save and Run the Job:**
-   - Click `Save` to save the job configuration.
-   - To run the job, click `Build Now` in the job dashboard.
-
-## Test Reports
-
-- **[Postman Test Report](./reports/postman_test_report.html)**
-- **[JMeter Test Report](./jmeter/results/jmeter_test_report.csv)**
-
-## Conclusion
-This project demonstrates how to automate API testing and monitor API performance using Postman, JMeter, and Jenkins. Automating API tests allows for quick and efficient detection of errors and ensures the stability and performance of the tested API.
-
+Both files are historical snapshots. Current reports are generated in the ignored `artifacts/` directory.

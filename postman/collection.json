@@ -1,284 +1,292 @@
 {
-	"info": {
-		"_postman_id": "67a01ebe-9dc7-4d0d-9936-1035bc2af698",
-		"name": "JSONPlaceholder API Tests",
-		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "34083859"
-	},
-	"item": [
-		{
-			"name": "Get All Posts",
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							"pm.test(\"Status code is 200\", function () {",
-							"    pm.response.to.have.status(200);",
-							"});",
-							"",
-							"pm.test(\"Response time is less than 500ms\", function () {",
-							"    pm.expect(pm.response.responseTime).to.be.below(500);",
-							"});",
-							"",
-							"pm.test(\"Response has JSON body\", function () {",
-							"    pm.response.to.be.json;",
-							"});",
-							"",
-							"pm.test(\"Response contains posts\", function () {",
-							"    var jsonData = pm.response.json();",
-							"    pm.expect(jsonData).to.be.an('array').that.is.not.empty;",
-							"});",
-							""
-						],
-						"type": "text/javascript",
-						"packages": {}
-					}
-				},
-				{
-					"listen": "prerequest",
-					"script": {
-						"exec": [
-							""
-						],
-						"type": "text/javascript",
-						"packages": {}
-					}
-				}
-			],
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "{{baseUrl}}/posts",
-					"host": [
-						"{{baseUrl}}"
-					],
-					"path": [
-						"posts"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "Create New Post",
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							"pm.test(\"Status code is 201\", function () {",
-							"    pm.response.to.have.status(201);",
-							"});",
-							"",
-							"pm.test(\"Response time is less than 500ms\", function () {",
-							"    pm.expect(pm.response.responseTime).to.be.below(500);",
-							"});",
-							"",
-							"pm.test(\"Response has JSON body\", function () {",
-							"    pm.response.to.be.json;",
-							"});",
-							"",
-							"pm.test(\"Response contains created post\", function () {",
-							"    var jsonData = pm.response.json();",
-							"    pm.expect(jsonData).to.have.property('id');",
-							"    pm.expect(jsonData).to.have.property('title', pm.environment.get(\"postTitle\"));",
-							"    pm.expect(jsonData).to.have.property('body', pm.environment.get(\"postBody\"));",
-							"    pm.expect(jsonData).to.have.property('userId', parseInt(pm.environment.get(\"userId\")));",
-							"});",
-							""
-						],
-						"type": "text/javascript",
-						"packages": {}
-					}
-				},
-				{
-					"listen": "prerequest",
-					"script": {
-						"exec": [
-							""
-						],
-						"type": "text/javascript",
-						"packages": {}
-					}
-				}
-			],
-			"request": {
-				"method": "POST",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\n    \"title\": \"{{postTitle}}\",\n    \"body\": \"{{postBody}}\",\n    \"userId\": {{userId}}\n}\n\n",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
-				"url": {
-					"raw": "{{baseUrl}}/posts",
-					"host": [
-						"{{baseUrl}}"
-					],
-					"path": [
-						"posts"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "Get Post by ID",
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							"pm.test(\"Status code is 200\", function () {",
-							"    pm.response.to.have.status(200);",
-							"});",
-							"",
-							"pm.test(\"Response time is less than 500ms\", function () {",
-							"    pm.expect(pm.response.responseTime).to.be.below(500);",
-							"});",
-							"",
-							"pm.test(\"Response has JSON body\", function () {",
-							"    pm.response.to.be.json;",
-							"});",
-							""
-						],
-						"type": "text/javascript",
-						"packages": {}
-					}
-				},
-				{
-					"listen": "prerequest",
-					"script": {
-						"exec": [
-							""
-						],
-						"type": "text/javascript",
-						"packages": {}
-					}
-				}
-			],
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "{{baseUrl}}/posts/1",
-					"host": [
-						"{{baseUrl}}"
-					],
-					"path": [
-						"posts",
-						"1"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "Update Post",
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							"pm.test(\"Status code is 200\", function () {",
-							"    pm.response.to.have.status(200);",
-							"});",
-							"",
-							"pm.test(\"Response time is less than 500ms\", function () {",
-							"    pm.expect(pm.response.responseTime).to.be.below(500);",
-							"});",
-							"",
-							"pm.test(\"Response has JSON body\", function () {",
-							"    pm.response.to.be.json;",
-							"});",
-							""
-						],
-						"type": "text/javascript",
-						"packages": {}
-					}
-				},
-				{
-					"listen": "prerequest",
-					"script": {
-						"exec": [
-							""
-						],
-						"type": "text/javascript",
-						"packages": {}
-					}
-				}
-			],
-			"request": {
-				"method": "PUT",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\n    \"title\": \"{{postTitle}}\",\n    \"body\": \"{{postBody}}\",\n    \"userId\": {{userId}}\n}\n\n",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
-				"url": {
-					"raw": "{{baseUrl}}/posts/1",
-					"host": [
-						"{{baseUrl}}"
-					],
-					"path": [
-						"posts",
-						"1"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "Delete Post",
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							"pm.test(\"Status code is 200\", function () {",
-							"    pm.response.to.have.status(200);",
-							"});",
-							"",
-							"pm.test(\"Response time is less than 500ms\", function () {",
-							"    pm.expect(pm.response.responseTime).to.be.below(500);",
-							"});",
-							"",
-							"pm.test(\"Response body is empty JSON object\", function () {",
-							"  pm.expect(pm.response.json()).to.eql({});",
-							"});",
-							""
-						],
-						"type": "text/javascript",
-						"packages": {}
-					}
-				}
-			],
-			"request": {
-				"method": "DELETE",
-				"header": [],
-				"url": {
-					"raw": "{{baseUrl}}/posts/1",
-					"host": [
-						"{{baseUrl}}"
-					],
-					"path": [
-						"posts",
-						"1"
-					]
-				}
-			},
-			"response": []
-		}
-	]
+  "info": {
+    "name": "Local posts API contract",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"JSON response\", function () {",
+          "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+          "  pm.response.to.be.json;",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "List posts",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/posts"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"List contains the seed and well-formed posts\", function () {",
+              "  const posts = pm.response.json();",
+              "  pm.expect(posts).to.be.an('array').that.deep.includes({ id: 1, title: 'First post', body: 'Example text', userId: 1 });",
+              "  posts.forEach(post => {",
+              "    pm.expect(Number.isSafeInteger(post.id) && post.id > 0).to.equal(true);",
+              "    pm.expect(Number.isSafeInteger(post.userId) && post.userId > 0).to.equal(true);",
+              "    pm.expect(post.title).to.be.a('string').and.not.empty;",
+              "    pm.expect(post.body).to.be.a('string').and.not.empty;",
+              "  });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read seed post",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/posts/1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Requested post identity and values\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({ id: 1, title: 'First post', body: 'Example text', userId: 1 });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create post",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/posts",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Contract test\",\n  \"body\": \"Draft content\",\n  \"userId\": 2\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"Created post has an assigned ID and submitted fields\", function () {",
+              "  const post = pm.response.json();",
+              "  pm.expect(Number.isSafeInteger(post.id) && post.id > 1).to.equal(true);",
+              "  pm.expect(post).to.deep.equal({ ...JSON.parse(pm.request.body.raw), id: post.id });",
+              "  pm.collectionVariables.set('createdId', post.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read created post",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/posts/{{createdId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Created data persisted\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({ ...{\"title\":\"Contract test\",\"body\":\"Draft content\",\"userId\":2}, id: Number(pm.collectionVariables.get('createdId')) });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update created post",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/posts/{{createdId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Revised title\",\n  \"body\": \"Revised content\",\n  \"userId\": 3\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Updated post matches submitted fields\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({ ...JSON.parse(pm.request.body.raw), id: Number(pm.collectionVariables.get('createdId')) });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read updated post",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/posts/{{createdId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Updated data persisted\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({ ...{\"title\":\"Revised title\",\"body\":\"Revised content\",\"userId\":3}, id: Number(pm.collectionVariables.get('createdId')) });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject blank title",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/posts",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \" \",\n  \"body\": \"Draft content\",\n  \"userId\": 2\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () {",
+              "  pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Invalid payload error\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({ error: 'invalid_post' });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete created post",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/posts/{{createdId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Empty deletion acknowledgement\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read deleted post",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/posts/{{createdId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", function () {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "pm.test(\"Deleted resource is absent\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({ error: 'not_found' });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete again",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/posts/{{createdId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", function () {",
+              "  pm.response.to.have.status(404);",
+              "});",
+              "pm.test(\"Repeated delete reports missing resource\", function () {",
+              "  pm.expect(pm.response.json()).to.deep.equal({ error: 'not_found' });",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
 }
