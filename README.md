@@ -24,6 +24,8 @@ Each automated run starts a fresh fixture on a temporary loopback port and close
 
 The regression command runs the collection twice with controlled faults. One response returns ID 999 for the seed post. The other acknowledges an update with a stale title. Each run must fail exactly the assertion for that fault. A completely green collection also fails this regression check.
 
+Both commands check that all 10 expected requests ran once and that each executed its three named assertions. Skipping an assertion or replacing it with a duplicate fails the run. When intentionally changing the contract, update the expected checks in `scripts/run-tests.js` alongside the collection.
+
 For interactive use, run `npm run fixture`, then import [the collection](postman/collection.json) and [the local environment](postman/environment.json) into Postman. Select the local environment and run the entire collection in order. The create request sets the collection variable `createdId`. The standalone fixture listens on `127.0.0.1:3131`. Stop it with Ctrl+C to discard the data.
 
 ## Jenkins
@@ -48,7 +50,9 @@ Inspect the sample count, response codes, success flags and elapsed times in the
 
 Newman is a pinned development dependency. Its built-in CLI and JUnit reporters replace the legacy HTML reporter, which required Newman 4. The lockfile overrides Lodash to 4.18.1 to address [GHSA-r5fr-rjxr-66jc](https://github.com/advisories/GHSA-r5fr-rjxr-66jc). Keep a full functional and fault-detection run when changing these pins.
 
-The Newman dependency tree still includes packages with published advisories, including Handlebars 4.7.8 through Postman Runtime. To reassess the installed **development** dependencies with registry access, run `npm audit --include=dev`. Review compatible Newman/runtime updates and retest before updating the lockfile.
+An npm override pins Handlebars to 4.7.10 in the Postman Runtime dependency tree while keeping Newman at 6.1.3. To review remaining advisories, run `npm audit --include=dev` with registry access. Re-run both test commands after a dependency update.
+
+On 8 December 2026, npm reported 0 critical, 10 high and 7 moderate findings for this lockfile, including development dependencies.
 
 ## Historical evidence
 

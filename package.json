@@ -12,6 +12,7 @@
     "fixture": "node scripts/posts-server.js"
   },
   "overrides": {
+    "handlebars": "4.7.10",
     "lodash": "4.18.1"
   },
   "devDependencies": {
